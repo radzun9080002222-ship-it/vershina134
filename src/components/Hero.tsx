@@ -13,7 +13,6 @@ export default function Hero() {
             <span className="text-base font-bold uppercase tracking-widest2 text-emerald">Вершина</span>
             <span className="h-px w-8 bg-emerald/40" />
           </div>
-          <h1 className="sr-only">Клининг в Волжском — уборка квартир и домов</h1>
           <div aria-hidden="true" className="text-[17vw] font-bold leading-[0.95] tracking-tight text-graphite md:text-[120px]">
             Чисто<span className="text-emerald">.</span>
           </div>
@@ -23,8 +22,10 @@ export default function Hero() {
           >
             в Волжском
           </span>
-          <p className="mt-6 max-w-md text-lg leading-relaxed text-ink/70 md:text-xl">
-            Доступный клининг в каждую квартиру и дом Волжского.
+          <h1 className="mt-6 max-w-md text-lg font-semibold leading-relaxed text-graphite md:text-xl">
+            Уборка квартир и домов в Волжском
+          </h1>
+          <p className="max-w-md text-lg leading-relaxed text-ink/70 md:text-xl">
             Точная цена за 2 минуты — до приезда, а не после.
           </p>
           <div className="mt-9">
