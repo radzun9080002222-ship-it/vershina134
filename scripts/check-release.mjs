@@ -3,7 +3,19 @@ import {readFileSync,existsSync} from 'node:fs';
 const c=JSON.parse(readFileSync('site.config.json','utf8'));
 const html=readFileSync('dist/index.html','utf8');
 assert(html.includes(c.cityForms.prepositional)&&html.includes('https://'+c.domain+'/'));
-assert(html.includes('lg:grid-cols-[1.1fr_1fr]')&&html.includes('aspect-[4/5]'),'Reference layout missing');
+const {theme}=JSON.parse(readFileSync('site-theme.json','utf8'));
+assert.ok(['standard-v1','newyear-v2'].includes(theme),'Unknown site theme');
+assert.deepEqual([...html.matchAll(/data-site-theme="([^"]+)"/g)].map(([,value])=>value),[theme],'Expected one selected layout');
+if(theme==='standard-v1'){
+ assert(html.includes('lg:grid-cols-[1.1fr_1fr]')&&html.includes('aspect-[4/5]'),'Reference layout missing');
+}else{
+ assert.ok(html.includes('winter-spread')&&html.includes('winter-lights-right')&&html.includes('winter-photo'),'Seasonal layout missing');
+ for(const width of [560,840,1120]){
+  const image='/images/newyear-living-room-'+width+'.webp';
+  assert.ok(html.includes(image)&&existsSync('dist'+image),'Missing '+image);
+ }
+}
+assert.ok(!existsSync('dist/site-theme.json'),'Theme selector is build-only');
 for(const file of ['CNAME','favicon.ico','robots.txt','sitemap.xml','privacy.html','site.webmanifest',c.heroPath,c.ogPath,'metrika.js'])assert(existsSync('dist/'+file),'Missing '+file);
 assert.equal(readFileSync('dist/CNAME','utf8').trim(),c.domain);
 for(const m of html.matchAll(/(?:src|href)=["']([^"']+)["']/g)){
