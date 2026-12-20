@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://chisto-34.ru/sitemap.xml
+Sitemap: https://chisto034.ru/sitemap.xml
