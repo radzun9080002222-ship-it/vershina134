@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
-import { requestMonthlyArea } from '../lib/cleaningStats';
+import { requestRollingArea } from '../lib/cleaningStats';
 
-/** Shared completed-work aggregate, not a city-specific or date-generated counter. */
+/** Completed work across all cities over the last 720 hours. */
 export default function MonthlyCleaningBadge() {
   const [area, setArea] = useState<number | null>(null);
   const [unavailable, setUnavailable] = useState(false);
@@ -9,7 +9,7 @@ export default function MonthlyCleaningBadge() {
     const controller = new AbortController();
     let mounted = true;
     const timer = window.setTimeout(() => controller.abort(), 8000);
-    requestMonthlyArea(controller.signal)
+    requestRollingArea(controller.signal)
       .then(value => { if (mounted) setArea(value); })
       .catch(() => { if (mounted) setUnavailable(true); })
       .finally(() => window.clearTimeout(timer));
@@ -17,8 +17,8 @@ export default function MonthlyCleaningBadge() {
   }, []);
 
   return (
-    <div className="absolute -bottom-5 left-3 max-w-[calc(100%_-_1.5rem)] rounded-2xl bg-white p-5 shadow-card sm:-left-5" data-monthly-cleaning-badge>
-      <div className="text-[11px] font-semibold uppercase tracking-widest2 text-emerald">убрано в этом месяце</div>
+    <div title="Площадь выполненных уборок во всех городах Вершины" className="absolute -bottom-5 left-3 max-w-[calc(100%_-_1.5rem)] rounded-2xl bg-white p-5 shadow-card sm:-left-5" data-monthly-cleaning-badge>
+      <div className="text-[11px] font-semibold uppercase tracking-widest2 text-emerald">убрано за последние 30 дней</div>
       <div className="mt-1 text-2xl font-bold text-graphite" aria-live="polite" aria-busy={area === null && !unavailable}>
         {area === null ? '—' : area.toLocaleString('ru-RU')} м²
       </div>

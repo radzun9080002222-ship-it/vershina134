@@ -4,30 +4,34 @@ import ts from 'typescript';
 import vm from 'node:vm';
 const statsSource = readFileSync('src/lib/cleaningStats.ts', 'utf8');
 const compiled = ts.transpileModule(statsSource, { compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 } }).outputText;
-const { parseMonthlyArea, moscowMonth, requestMonthlyArea, MAX_STATS_AGE_MS } = await import('data:text/javascript;base64,' + Buffer.from(compiled).toString('base64'));
+const { parseRollingArea, requestRollingArea, MAX_STATS_AGE_MS } = await import('data:text/javascript;base64,' + Buffer.from(compiled).toString('base64'));
 
 const now = Date.parse('2026-11-16T09:00:00Z');
-const valid = { month: '2026-11', area: 954, updatedAt: '2026-11-16T05:00:00Z', scope: 'all-cities' };
-assert.equal(parseMonthlyArea(valid, now), 954);
-assert.equal(parseMonthlyArea({ ...valid, area: 0 }, now), 0);
-for (const payload of [null, {}, { ...valid, area: -1 }, { ...valid, area: NaN }, { ...valid, area: Infinity }, { ...valid, area: '954' }, { ...valid, scope: 'city' }, { ...valid, month: '2026-10' }, { ...valid, updatedAt: 'bad' }, { ...valid, updatedAt: new Date(now - MAX_STATS_AGE_MS - 1).toISOString() }, { ...valid, updatedAt: new Date(now + 60001).toISOString() }]) assert.equal(parseMonthlyArea(payload, now), null);
-assert.equal(moscowMonth(Date.parse('2026-11-30T21:01:00Z')), '2026-12');
+const valid = { periodDays: 30, area: 954, updatedAt: '2026-11-16T08:05:00Z', scope: 'all-cities' };
+assert.equal(parseRollingArea(valid, now), 954);
+assert.equal(parseRollingArea({ ...valid, area: 0 }, now), 0);
+for (const payload of [null, {}, { ...valid, area: -1 }, { ...valid, area: NaN }, { ...valid, area: Infinity }, { ...valid, area: '954' }, { ...valid, scope: 'city' }, { ...valid, periodDays: 31 }, { ...valid, periodDays: undefined, month: '2026-11' }, { ...valid, updatedAt: 'bad' }, { ...valid, updatedAt: new Date(now - MAX_STATS_AGE_MS - 1).toISOString() }, { ...valid, updatedAt: new Date(now + 60001).toISOString() }]) assert.equal(parseRollingArea(payload, now), null);
+// Moscow midnight should not reset a valid aggregate at month or year boundaries.
+assert.equal(parseRollingArea({ ...valid, updatedAt: '2026-12-31T20:05:00Z' }, Date.parse('2026-12-31T21:01:00Z')), 954);
+assert(statsSource.includes('/functions/v1/cleaning-stats-30d'));
 const hero = readFileSync('src/components/Hero.tsx', 'utf8');
 const badge = readFileSync('src/components/MonthlyCleaningBadge.tsx', 'utf8');
 assert.equal((hero.match(/<MonthlyCleaningBadge\s*\/>/g) || []).length, 1);
+const winterHero = readFileSync('src/components/WinterHero.tsx', 'utf8');
+assert.equal((winterHero.match(/<MonthlyCleaningBadge\s*\/>/g) || []).length, 1);
 assert(!/computeArea|monthsSince|const \[area\]|47 пунктов|приёмка по стандарту/.test(hero));
-assert(badge.includes('убрано в этом месяце') && badge.includes('м²'));
+assert(badge.includes('убрано за последние 30 дней') && badge.includes('м²'));
 assert(!badge.includes('по всем городам'), 'Keep the approved two-line tile');
 assert(badge.includes('Данные временно недоступны'));
 assert(!badge.includes('hidden') && !badge.includes('md:block'), 'Badge must remain visible on mobile');
 const originalFetch = globalThis.fetch;
 try {
   globalThis.fetch = async () => ({ ok: false });
-  await assert.rejects(requestMonthlyArea(new AbortController().signal));
+  await assert.rejects(requestRollingArea(new AbortController().signal));
   globalThis.fetch = async () => ({ ok: true, json: async () => ({}) });
-  await assert.rejects(requestMonthlyArea(new AbortController().signal));
+  await assert.rejects(requestRollingArea(new AbortController().signal));
   globalThis.fetch = async () => { throw new Error('Network unavailable'); };
-  await assert.rejects(requestMonthlyArea(new AbortController().signal));
+  await assert.rejects(requestRollingArea(new AbortController().signal));
 } finally { globalThis.fetch = originalFetch; }
 
 // Exercise the real component's effect/render without a browser or network.
@@ -42,7 +46,7 @@ async function renderScenario(value, fail = false) {
     require: name => {
       if (name === 'react') return { useState: initial => { const i = cursor++; if (!(i in slots)) slots[i] = initial; return [slots[i], next => { slots[i] = next; }]; }, useEffect: cb => { effect = cb; } };
       if (name === 'react/jsx-runtime') return { jsx, jsxs: jsx };
-      if (name === '../lib/cleaningStats') return { requestMonthlyArea: async () => { if (fail) throw Error('offline'); return value; } };
+      if (name === '../lib/cleaningStats') return { requestRollingArea: async () => { if (fail) throw Error('offline'); return value; } };
       throw Error('Unexpected import ' + name);
     },
   };
@@ -58,4 +62,4 @@ async function renderScenario(value, fail = false) {
 assert((await renderScenario(954)).includes('954 м²'));
 assert((await renderScenario(0)).includes('0 м²'));
 assert((await renderScenario(null, true)).includes('Данные временно недоступны'));
-console.log('Hero statistics passed: valid/zero/stale/month/scope/invalid/error; no fabricated count; mobile badge retained');
+console.log('Hero statistics passed: valid/zero/stale/rolling window/scope/invalid/error; no fabricated count; mobile badge retained');

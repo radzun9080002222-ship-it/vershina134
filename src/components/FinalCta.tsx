@@ -1,10 +1,10 @@
-import { isNewYearTheme } from "../siteTheme";
+import { isNewYearTheme, isWinterTheme } from "../siteTheme";
 import { PHONE, PHONE_HREF, MAX_LINK } from "../data";
 import Messengers from "./Messengers";
 
 export default function FinalCta() {
   return (
-    <section className="relative overflow-hidden bg-mist py-24 md:py-32">
+    <section data-winter-closing={isWinterTheme || undefined} className="relative overflow-hidden bg-mist py-24 md:py-32">
       <img
         src="./images/mountain-relief.jpg"
         alt=""
@@ -15,7 +15,14 @@ export default function FinalCta() {
         decoding="async"
       />
       <div className="container-x relative text-center">
-        {isNewYearTheme ? (
+        {isWinterTheme ? (
+          <>
+            <h2 className="mx-auto max-w-3xl text-4xl font-semibold leading-tight text-graphite md:text-5xl">
+              Вернитесь в чистый дом
+            </h2>
+            <p className="mx-auto mt-4 max-w-md text-ink/75">Напишите площадь квартиры и удобную дату. Подберём уборку и назовём цену.</p>
+          </>
+        ) : isNewYearTheme ? (
           <>
             <p className="mb-4 text-xs font-semibold uppercase tracking-widest2 text-emerald">Вершина · {"Волжский"}</p>
             <h2 className="winter-closing-title mx-auto max-w-3xl text-4xl leading-tight text-graphite md:text-6xl">

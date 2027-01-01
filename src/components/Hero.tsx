@@ -1,4 +1,5 @@
-import { isNewYearTheme } from "../siteTheme";
+import WinterHero from "./WinterHero";
+import { isNewYearTheme, isWinterTheme } from "../siteTheme";
 import NewYearHero from "./NewYearHero";
 import { Phone } from "lucide-react";
 import { PHONE_HREF } from "../data";
@@ -6,6 +7,7 @@ import Messengers from "./Messengers";
 import MonthlyCleaningBadge from "./MonthlyCleaningBadge";
 
 export default function Hero() {
+  if (isWinterTheme) return <WinterHero />;
   if (isNewYearTheme) return <NewYearHero />;
   return (
     <section id="top" data-site-theme="standard-v1" className="relative overflow-hidden bg-white pt-[72px]">
