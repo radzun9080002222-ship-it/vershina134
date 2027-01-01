@@ -63,3 +63,14 @@ assert((await renderScenario(954)).includes('954 м²'));
 assert((await renderScenario(0)).includes('0 м²'));
 assert((await renderScenario(null, true)).includes('Данные временно недоступны'));
 console.log('Hero statistics passed: valid/zero/stale/rolling window/scope/invalid/error; no fabricated count; mobile badge retained');
+
+// Winter artwork has its own files. The New Year and standard themes stay independent.
+const winterPhoto = '/images/winter-volzhsky-';
+assert(!/newyear-living-room|stavropol-festive-living-room/.test(winterHero));
+for (const width of [560, 840, 1120]) {
+  const url = winterPhoto + width + '.webp';
+  assert(winterHero.includes(url), 'Missing winter hero source ' + url);
+  const bytes = readFileSync('public' + url);
+  assert.equal(bytes.toString('ascii', 8, 12), 'WEBP');
+  assert(!bytes.equals(readFileSync('public/images/newyear-living-room-' + width + '.webp')), 'Use the winter room');
+}

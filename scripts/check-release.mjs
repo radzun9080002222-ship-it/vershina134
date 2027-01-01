@@ -19,7 +19,7 @@ if(theme==='standard-v1'){
  assert.equal((html.match(/data-monthly-cleaning-badge/g) ?? []).length, 1, 'Expected one area badge');
  assert.ok(html.includes('убрано за последние 30 дней') && !/к новому году|Керч|winter-lights-right/i.test(html));
  for (const width of [560,840,1120]) {
-  const src='/images/newyear-living-room-'+width+'.webp';
+  const src='/images/winter-volzhsky-'+width+'.webp';
   assert.ok(html.includes(src) && existsSync('dist'+src), 'Missing '+src);
  }
  for (const asset of ['bough','frost','snow']) assert.ok(existsSync('dist/images/winter-'+asset+'.webp'));
